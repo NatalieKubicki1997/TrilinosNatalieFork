@@ -209,6 +209,9 @@ namespace FROSch {
         XExportPtrVecPtr CoarseSolveExporters_ = XExportPtrVecPtr(0);
         XExportPtrVecPtr MLCoarseSolveExporters_;
 
+        //  NK 04/12/2025: Add the possibility to recompute the coarse basis after a certain number of solves - therefore add counter
+        int CoarseBasisComputationCounter_ = 0;
+
 #ifdef FROSCH_COARSEOPERATOR_EXPORT_AND_IMPORT
         XImportPtrVecPtr CoarseSolveImporters_ = XImportPtrVecPtr(0);
 #endif

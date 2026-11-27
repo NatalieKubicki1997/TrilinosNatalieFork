@@ -49,11 +49,13 @@ namespace FROSch {
             reuseCoarseBasis = false;
             reuseCoarseMatrix = false;
         }
-
-        if (!reuseCoarseBasis) {
-            if (this->IsComputed_ && this->Verbose_) cout << "FROSch::CoarseOperator : Recomputing the Coarse Basis" << endl;
+        // NK 04/12/2025: Add the option to recycle the coarse basis after a certain number of 
+        int reuseCoarseBasisAfterNSolves = this->ParameterList_->get("Reuse Coarse Basis Counter: Coarse Basis Reused After N Solves",-1);
+        if (!reuseCoarseBasis || (CoarseBasisComputationCounter_ < reuseCoarseBasisAfterNSolves) ) {
+            if (this->IsComputed_ && this->Verbose_) cout << "FROSch::CoarseOperator : Recomputing the Coarse Basis -- the " << CoarseBasisComputationCounter_ << " time" << endl;
             clearCoarseSpace(); // AH 12/11/2018: If we do not clear the coarse space, we will always append just append the coarse space
             ConstXMapPtr subdomainMap = this->computeCoarseSpace(CoarseSpace_); // AH 12/11/2018: This map could be overlapping, repeated, or unique. This depends on the specific coarse operator
+            CoarseBasisComputationCounter_ +=1; // NK 04/12/2025: Increment counter for coarse basis computations
             if (CoarseSpace_->hasUnassembledMaps()) { // If there is no unassembled basis, the current Phi_ should already be correct
                 CoarseSpace_->assembleCoarseSpace();
                 FROSCH_ASSERT(CoarseSpace_->hasAssembledBasis(),"FROSch::CoarseOperator : !CoarseSpace_->hasAssembledBasis()");
